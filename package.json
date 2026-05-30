@@ -1,0 +1,28 @@
+{
+  "name": "criminal-procedure-learning",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "parse": "node scripts/parse-law.mjs law-source.txt",
+    "icons": "node scripts/generate-pwa-icons.mjs",
+    "dev": "vite",
+    "build": "npm run icons && npm run parse && tsc -b && vite build",
+    "preview": "vite preview",
+    "preview:pages": "VITE_BASE_PATH=/criminal-procedure-learning/ npm run build && vite preview --base /criminal-procedure-learning/",
+    "start": "npm run build && node scripts/serve-and-open.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "sharp": "^0.33.5",
+    "vite": "^5.4.10",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}
