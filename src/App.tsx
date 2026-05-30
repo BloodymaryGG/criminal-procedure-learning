@@ -25,6 +25,8 @@ function getArticle(num: number): Article | undefined {
   return articleMap.get(num);
 }
 
+type MobileView = 'article' | 'toc' | 'extra';
+
 export default function App() {
   const [current, setCurrent] = useState(1);
   const [search, setSearch] = useState('');
@@ -32,6 +34,7 @@ export default function App() {
   const [sidebarTab, setSidebarTab] = useState<'toc' | 'jump'>('toc');
   const [panelTab, setPanelTab] = useState<'knowledge' | 'cases'>('knowledge');
   const [jumpInput, setJumpInput] = useState('');
+  const [mobileView, setMobileView] = useState<MobileView>('article');
 
   const article = getArticle(current);
 
@@ -54,6 +57,7 @@ export default function App() {
       syncHash(num);
       setSearchOpen(false);
       setSearch('');
+      setMobileView('article');
     },
     [syncHash]
   );
@@ -101,16 +105,21 @@ export default function App() {
     ? highlightText(article.content, search.length >= 2 ? search : '')
     : '';
 
+  const extraCount = panelKnowledge.length + panelCases.length;
+
   return (
     <div className="app">
       <header className="header">
-        <h1>刑事诉讼法学习平台</h1>
-        <span className="badge">{law.version} · 共 {law.total} 条</span>
+        <div className="header-brand">
+          <h1>刑诉学习</h1>
+          <span className="badge">{law.version} · {law.total} 条</span>
+        </div>
         <form className="search-wrap" onSubmit={handleSearchSubmit}>
-          <span className="icon">🔍</span>
+          <span className="icon" aria-hidden>🔍</span>
           <input
             type="search"
-            placeholder="输入条号（如 56、第五十六条）或关键词搜索…"
+            placeholder="条号或关键词…"
+            className="search-input"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -137,7 +146,7 @@ export default function App() {
         <span className="search-hint">支持精准定位到条</span>
       </header>
 
-      <aside className="sidebar">
+      <aside className={`sidebar ${mobileView === 'toc' ? 'mobile-active' : ''}`}>
         <div className="sidebar-tabs">
           <button
             type="button"
@@ -226,7 +235,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="main">
+      <main className={`main ${mobileView === 'article' ? 'mobile-active' : ''}`}>
         {article ? (
           <>
             <div className="article-nav">
@@ -270,7 +279,7 @@ export default function App() {
         )}
       </main>
 
-      <aside className="panel">
+      <aside className={`panel ${mobileView === 'extra' ? 'mobile-active' : ''}`}>
         <div className="panel-tabs">
           <button
             type="button"
@@ -382,6 +391,34 @@ export default function App() {
           )}
         </div>
       </aside>
+
+      <nav className="bottom-nav" aria-label="主导航">
+        <button
+          type="button"
+          className={mobileView === 'article' ? 'active' : ''}
+          onClick={() => setMobileView('article')}
+        >
+          <span className="nav-icon" aria-hidden>📖</span>
+          <span className="nav-label">法条</span>
+        </button>
+        <button
+          type="button"
+          className={mobileView === 'toc' ? 'active' : ''}
+          onClick={() => setMobileView('toc')}
+        >
+          <span className="nav-icon" aria-hidden>📑</span>
+          <span className="nav-label">目录</span>
+        </button>
+        <button
+          type="button"
+          className={mobileView === 'extra' ? 'active' : ''}
+          onClick={() => setMobileView('extra')}
+        >
+          <span className="nav-icon" aria-hidden>💡</span>
+          <span className="nav-label">学习</span>
+          {extraCount > 0 && <span className="nav-badge">{extraCount > 9 ? '9+' : extraCount}</span>}
+        </button>
+      </nav>
     </div>
   );
 }
